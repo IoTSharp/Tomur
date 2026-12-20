@@ -2,6 +2,12 @@
 
 本文件记录 Tomur 仓库内 AI 智能体与自动化工具必须遵守的长期约束。任何修改 Tomur 文档、代码、前端、API、运行时或发布流程的任务，都必须先读取本文件。
 
+## 指令层级与外部文档
+
+- 修改一个目录前，读取从仓库根到目标目录的所有 `AGENTS.md`。离目标目录最近的文件对其子树更具体，不能把上游子仓库的局部限制扩散成 Tomur 全局规则。
+- `native/llama.cpp`、`native/stable-diffusion.cpp` 和 `native/whisper.cpp` 等子树如有自己的 `AGENTS.md`，进入这些目录时必须一并遵守。修改前先记录适用文件和冲突处理结果。
+- OpenAI 模型、API 参数、端点能力和迁移行为属于外部事实。先查系统 `.system/openai-docs` 与当前官方开发者文档，再决定 Tomur 的兼容边界。官方能力说明不等于 Tomur 本地 runtime 已接入或已验证。
+
 ## 产品定位
 
 - Tomur 是面向本地 AI 工作负载的运行时与开发者工作台，基于 .NET 10 与 C# 构建。
@@ -67,6 +73,17 @@
 - Realtime Web 默认使用半双工；双向模式必须显式选择实验选项并确认设备 AEC 已启用，未取得性能、回声与质量证据前始终报告 degraded/unverified。语音模型按 session 驻留，普通推理、模型卸载和 runtime repair 必须遵守同一进程内资源预留与取消边界。
 - 未接通本地 runtime 时，API 必须返回清晰的未配置或不可用诊断，不得伪造推理结果。
 - Streaming、错误响应、模型未下载、runtime 不可用、上下文超限等协议行为必须明确设计。
+
+## OpenAI 模型兼容边界
+
+- 当前官方迁移参考为 [GPT-6.3 Astra 使用指南](https://developers.openai.com/api/docs/guides/latest-model/gpt-6.3-astra.md)，模型详情见 [GPT-6.3 Astra 模型页](https://developers.openai.com/api/docs/models/gpt-6.3-astra.md)。其中 `gpt-6.3-astra` 是外部 OpenAI 模型标识，不能作为 Tomur 本地模型或默认 catalog 条目自动引入。
+- GPT-6.3 Astra 的官方新能力包括持续推理、原生音频理解和通过 Responses 工具实现的视频理解。持续推理最长可运行 24 小时，属于外部 API 能力。不得把这些能力写成 Tomur 已有的本地推理、Realtime 或 `/api/agents/chat` 能力，除非实现和对应证据同时存在。
+- 官方持续推理属于 Responses API beta 用法，需要 `background: true`、托管 `clock` 工具和 `reasoning.experimental.persistent.deadline: "24h"`，并且不能同时设置 `reasoning.effort`。这些请求约束不属于 Tomur 本地有界 agent loop。
+- 从 GPT-6.2 Astra 迁移时，官方说明大多数工具和 reasoning effort 可以保留，但 GPT-6.3 Astra 不支持 `reasoning.mode: "pro"` 或 `service_tier: "ultrafast"`。Responses API 应改用 `fast` 或项目默认服务层级。当已保存 agent 或现有 session 原本使用 `"ultrafast"` 时，Agents API 必须在同一请求中同步调整服务层级。
+- 官方模型页列出的 `structured_outputs` 和 `function_calling` 仍是外部 API 能力。Tomur 当前对 `function.strict` 的拒绝属于本地兼容缺口，必须按 Tomur 的诊断和路线图边界记录，不能归因于 GPT-6.3 Astra。
+- GPT-6.3 Astra 的外部模型页支持 Responses 和 Chat Completions，并将 Realtime、Assistants、Speech generation、Transcription 和 Videos endpoints 标为不支持。Tomur 的本地 Realtime v1 与 native 音频路线是独立能力，不能从该外部矩阵推断其实现状态。
+- 当验证属于任务范围或用户明确要求时，任何 OpenAI 模型或提示词迁移都要使用固定的代表性任务集和生产 reasoning 设置进行稳健评测，并记录模型、参数、输入集、结果和未运行项目。一次 smoke 或静态兼容检查不能单独证明迁移成功。
+- Tomur 的 OpenAI 兼容层必须单独记录“已接入”“已验证”“未实现”和“不可用诊断”。外部模型端点支持矩阵不能替代 Tomur 本地 provider、native runtime 或真实模型证据。
 
 ## 模型 Catalog 与下载
 
@@ -151,5 +168,5 @@
 
 - 保持变更紧贴当前阶段，不提前引入复杂后台、团队治理、多机调度或企业部署能力。
 - 修改 README、ROADMAP、AGENTS.md 时，必须保持三者口径一致。
-- 新增路线图能力时，先写入 `ROADMAP.md` 的对应阶段，再实现代码。
+- 新增路线图能力时，先在 `ROADMAP.md` 对应阶段登记目标、边界和验收条件，再实现代码。代码和证据完成后，更新 README、CHANGELOG 与 ROADMAP 状态，未验证内容标为 pending。
 - 删除或改名公开命令、API 路径、默认目录、服务名、unit 名前，必须同步更新 README、ROADMAP 和本文件。

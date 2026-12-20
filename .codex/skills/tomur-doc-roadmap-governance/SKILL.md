@@ -9,6 +9,14 @@ description: Maintain Tomur documentation governance across AGENTS.md, README.md
 
 Read `AGENTS.md` first. Tomur documentation is authoritative product governance, not casual notes. Keep the tone restrained, clear, and professional. Default to Chinese unless a file is already explicitly English, such as `README.en.md` or some historical docs.
 
+## External Model And API Facts
+
+- For OpenAI model IDs, endpoint support, request parameters, or migration behavior, read the current system `openai-docs` guidance and the linked official developer documentation before changing a claim.
+- Treat GPT-6.3 Astra features and migration rules as external API reference material. Do not describe persistent reasoning, native audio or video understanding, Responses API behavior, or service-tier compatibility as Tomur-local capability without implementation and evidence.
+- Persistent reasoning is a Responses API beta pattern that requires `background: true`, the hosted `clock` tool, `reasoning.experimental.persistent.deadline: "24h"`, and no `reasoning.effort`. Keep these external request constraints separate from Tomur's bounded local agent loop.
+- The GPT-6.3 Astra model page's external endpoint matrix does not establish Tomur's local Realtime, speech, transcription, video, or Assistants support. Keep those external endpoint claims separate from local API and native runtime evidence.
+- Keep three states separate in documentation: the external protocol or model contract, Tomur's implemented compatibility surface, and validation evidence. If an OpenAI-compatible field is intentionally unsupported, document Tomur's diagnostic and roadmap boundary instead of attributing it to the upstream model.
+
 ## Document Roles
 
 - `AGENTS.md`: long-term constraints for agents and automation. Update only when product/engineering rules change.
@@ -50,11 +58,11 @@ Never collapse these into a vague "supported" if the distinction matters.
 
 1. Inspect `git status --short` before editing; preserve unrelated user changes.
 2. Read the implementation or evidence files before changing claims.
-3. If adding a new roadmap capability, first place it in the appropriate ROADMAP phase before implementing or documenting it as a current target.
+3. If adding a new roadmap capability, first place its goal, boundary, and acceptance criteria in the appropriate ROADMAP phase before implementing it or documenting it as a current target.
 4. If a public command, API path, data directory, service name, unit name, or default behavior changes, update README, ROADMAP, and AGENTS.md together.
-5. If work is completed, update CHANGELOG with concrete completed history.
-6. If work remains, update ROADMAP with remaining scope and acceptance criteria.
-7. If docs mention validation, ensure the evidence exists or mark it clearly as not run/pending.
+5. After code and evidence exist, update README and CHANGELOG with concrete completed history, then update the ROADMAP status.
+6. If work remains, keep the remaining scope and acceptance criteria in ROADMAP.
+7. If docs mention validation, ensure the evidence exists or mark it clearly as not run or pending.
 
 ## Tone And Shape
 

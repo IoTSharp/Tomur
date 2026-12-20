@@ -13,6 +13,8 @@ If validation is not explicitly requested, prepare the smoke plan, inspect sourc
 
 ## Workflow
 
+Before executing any smoke command, follow the bounded-execution rules in `AGENTS.md`. Give every external command an explicit wall-clock timeout, record its PID, start time, complete command line, and parent process, support cancellation, and clean up only the process tree, temporary directory, and logs created by this task. Bounded readiness polling must have a small maximum iteration count, backoff, and a clear stop condition.
+
 1. Identify the target evidence lane:
    - R12 release: Native AOT, self-contained single-file, native bundle, service shape, publish package structure.
    - R13 Web: Chat-first workbench, Settings/status drawers, API capability map, static hosting.
@@ -91,5 +93,7 @@ Update only the files whose responsibility matches the evidence:
 - `ROADMAP.md`: remaining work, acceptance criteria, current phase status.
 - `README.md` / `README.en.md`: concise public status and user-facing boundary.
 - `docs/*`: command details, smoke matrices, logs, package structure, native inventory.
+
+For an OpenAI model or prompt migration, add a fixed representative task set and the production reasoning settings to the evidence. Record the model, request parameters, inputs, outputs, tool calls, latency or token observations when available, and every unrun check. A single health check or smoke request cannot establish migration quality.
 
 Keep Tomur terminology consistent with `AGENTS.md`: local-first, single process, no fake inference, no external platform migration story, no multi-tenant/server-governance framing.
